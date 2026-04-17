@@ -1,0 +1,677 @@
+<!DOCTYPE html>
+<html lang="zh">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>交互式自我介绍 · 个人卡片</title>
+    <!-- 优雅字体 & 图标库 -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,400;14..32,500;14..32,600&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            background: linear-gradient(145deg, #f6f9fc 0%, #e3f0fa 100%);
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-family: 'Inter', sans-serif;
+            padding: 20px;
+            margin: 0;
+            transition: background 0.3s;
+        }
+
+        /* 主卡片 — 毛玻璃质感 + 柔和阴影 */
+        .profile-card {
+            max-width: 560px;
+            width: 100%;
+            background: rgba(255, 255, 255, 0.8);
+            backdrop-filter: blur(16px);
+            -webkit-backdrop-filter: blur(16px);
+            border-radius: 40px;
+            padding: 32px 28px;
+            box-shadow: 
+                0 25px 40px -10px rgba(0, 20, 40, 0.2),
+                0 0 0 1px rgba(255, 255, 255, 0.5) inset;
+            border: 1px solid rgba(255,255,255,0.6);
+            transition: transform 0.25s ease, box-shadow 0.3s;
+        }
+
+        .profile-card:hover {
+            box-shadow: 0 30px 50px -12px rgba(18, 52, 86, 0.25);
+            transform: translateY(-3px);
+        }
+
+        /* 头像区域 */
+        .avatar-section {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin-bottom: 18px;
+        }
+
+        .avatar {
+            width: 120px;
+            height: 120px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #2b5a7a, #1e3e5f);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 12px 18px -6px rgba(28, 60, 90, 0.3);
+            border: 4px solid white;
+            margin-bottom: 16px;
+            transition: all 0.2s;
+        }
+
+        .avatar i {
+            font-size: 64px;
+            color: white;
+            filter: drop-shadow(0 4px 4px rgba(0,0,0,0.1));
+        }
+
+        /* 也可以使用文字头像（emoji/字母）—— 用fa图标更现代 */
+        .avatar span {
+            font-size: 56px;
+            font-weight: 400;
+            color: white;
+        }
+
+        .name {
+            font-size: 2.2rem;
+            font-weight: 600;
+            letter-spacing: -0.02em;
+            color: #0a2540;
+            line-height: 1.2;
+            margin-bottom: 6px;
+        }
+
+        .title {
+            font-size: 1.1rem;
+            font-weight: 500;
+            color: #2c5f7c;
+            background: rgba(44, 95, 124, 0.08);
+            padding: 6px 18px;
+            border-radius: 60px;
+            backdrop-filter: blur(4px);
+            display: inline-block;
+            border: 0.5px solid rgba(44,95,124,0.2);
+        }
+
+        /* 交互导航栏 — 三个切换按钮 */
+        .tab-nav {
+            display: flex;
+            justify-content: space-around;
+            margin: 28px 0 20px;
+            gap: 12px;
+            background: rgba(220, 235, 245, 0.5);
+            padding: 6px;
+            border-radius: 60px;
+            backdrop-filter: blur(8px);
+            border: 0.5px solid rgba(255,255,255,0.6);
+        }
+
+        .tab-btn {
+            flex: 1;
+            background: transparent;
+            border: none;
+            padding: 12px 6px;
+            font-family: 'Inter', sans-serif;
+            font-weight: 600;
+            font-size: 1rem;
+            color: #2b4e65;
+            border-radius: 40px;
+            cursor: pointer;
+            transition: all 0.2s cubic-bezier(0.23, 1, 0.32, 1);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            letter-spacing: -0.01em;
+            backdrop-filter: blur(4px);
+            border: 0.5px solid transparent;
+        }
+
+        .tab-btn i {
+            font-size: 1.1rem;
+            opacity: 0.8;
+        }
+
+        .tab-btn:hover {
+            background: rgba(255, 255, 255, 0.6);
+            color: #0f3b54;
+        }
+
+        .tab-btn.active {
+            background: white;
+            color: #0a3144;
+            box-shadow: 0 6px 14px rgba(0, 30, 50, 0.08);
+            border: 0.5px solid rgba(255,255,255,0.9);
+            font-weight: 600;
+        }
+
+        /* 内容面板 — 平滑切换 */
+        .content-panel {
+            background: rgba(255, 255, 255, 0.45);
+            backdrop-filter: blur(8px);
+            -webkit-backdrop-filter: blur(8px);
+            border-radius: 28px;
+            padding: 24px 22px;
+            min-height: 240px;
+            border: 0.5px solid rgba(255,255,255,0.7);
+            box-shadow: 0 8px 14px -8px rgba(0,0,0,0.05);
+            transition: background 0.2s;
+        }
+
+        .tab-content {
+            display: none;
+            animation: fadeSlide 0.28s ease-out;
+        }
+
+        .tab-content.active-content {
+            display: block;
+        }
+
+        @keyframes fadeSlide {
+            0% { opacity: 0.4; transform: translateY(5px); }
+            100% { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 关于我 — 文本样式 */
+        .bio-text {
+            font-size: 1.05rem;
+            line-height: 1.6;
+            color: #1e3a4d;
+            margin-bottom: 20px;
+        }
+
+        .highlight-list {
+            list-style: none;
+            margin-top: 14px;
+        }
+
+        .highlight-list li {
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            font-size: 1rem;
+            color: #1f445b;
+        }
+
+        .highlight-list i {
+            width: 24px;
+            color: #2b6a8f;
+            font-size: 1.2rem;
+        }
+
+        /* 技能标签 */
+        .skills-cloud {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 12px 10px;
+            margin-top: 10px;
+        }
+
+        .skill-tag {
+            background: white;
+            padding: 10px 20px;
+            border-radius: 60px;
+            font-weight: 500;
+            color: #1f4b63;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.02);
+            border: 0.5px solid rgba(43, 90, 122, 0.15);
+            backdrop-filter: blur(2px);
+            transition: all 0.15s;
+            font-size: 0.95rem;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .skill-tag i {
+            color: #2a6d91;
+            font-size: 1rem;
+        }
+
+        .skill-tag:hover {
+            background: #e9f2f9;
+            transform: scale(1.02);
+            border-color: #6fa3c0;
+        }
+
+        /* 联系区域 */
+        .contact-item {
+            display: flex;
+            align-items: center;
+            gap: 16px;
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+
+        .email-wrapper {
+            display: flex;
+            align-items: center;
+            background: white;
+            border-radius: 48px;
+            padding: 5px 5px 5px 18px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.02);
+            border: 0.5px solid rgba(43, 90, 122, 0.2);
+        }
+
+        .email-wrapper span {
+            font-family: monospace;
+            font-size: 1rem;
+            color: #1a445b;
+            margin-right: 8px;
+        }
+
+        .copy-btn {
+            background: #e4eef5;
+            border: none;
+            border-radius: 40px;
+            padding: 10px 16px;
+            font-weight: 500;
+            color: #1f4f6b;
+            cursor: pointer;
+            transition: 0.15s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+            border: 0.5px solid transparent;
+        }
+
+        .copy-btn:hover {
+            background: #cde0ec;
+            color: #0a3346;
+        }
+
+        .copy-btn i {
+            font-size: 1rem;
+        }
+
+        .social-links {
+            display: flex;
+            gap: 18px;
+            margin-top: 20px;
+        }
+
+        .social-link {
+            background: white;
+            width: 48px;
+            height: 48px;
+            border-radius: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #255e7c;
+            font-size: 1.6rem;
+            transition: 0.15s;
+            box-shadow: 0 6px 10px rgba(0,0,0,0.02);
+            border: 0.5px solid rgba(69, 123, 157, 0.2);
+            text-decoration: none;
+        }
+
+        .social-link:hover {
+            background: #1f4f6b;
+            color: white;
+            transform: translateY(-3px);
+        }
+
+        .toast-message {
+            margin-top: 12px;
+            font-size: 0.9rem;
+            color: #1f7a5c;
+            background: #e1f3ea;
+            padding: 6px 14px;
+            border-radius: 30px;
+            display: inline-block;
+            opacity: 0;
+            transition: opacity 0.2s;
+            pointer-events: none;
+        }
+
+        .toast-message.show {
+            opacity: 1;
+        }
+
+        /* 底部小彩蛋/水印 */
+        .card-footer {
+            margin-top: 20px;
+            text-align: center;
+            color: #45758e;
+            font-size: 0.85rem;
+            opacity: 0.7;
+            letter-spacing: 0.2px;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 480px) {
+            .profile-card {
+                padding: 24px 18px;
+            }
+            .name {
+                font-size: 1.9rem;
+            }
+            .tab-btn span {
+                display: none;  /* 只显示图标，更简洁 */
+            }
+            .tab-btn i {
+                font-size: 1.3rem;
+                margin: 0;
+            }
+            .tab-btn {
+                padding: 12px 0;
+            }
+            .email-wrapper {
+                flex-wrap: wrap;
+                background: transparent;
+                padding: 0;
+                box-shadow: none;
+            }
+            .email-wrapper span {
+                background: white;
+                padding: 8px 16px;
+                border-radius: 40px;
+                margin-bottom: 8px;
+                width: 100%;
+                text-align: center;
+            }
+            .copy-btn {
+                width: 100%;
+                justify-content: center;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<div class="profile-card">
+    <!-- 头像 + 姓名标题 -->
+    <div class="avatar-section">
+        <div class="avatar">
+            <!-- 用fontawesome 6 免费用户图标，简洁大气 -->
+            <i class="fas fa-user-astronaut"></i>
+            <!-- 备选: 也可以使用笑脸 <span>😊</span> -->
+        </div>
+        <div class="name">张纪欣·Arsit</div>
+        <div class="title">
+            <i class="fas fa-code" style="margin-right: 6px;"></i>武汉理工大学·车辆工程硕士
+        </div>
+    </div>
+
+    <!-- 交互式标签栏 — 三个核心模块 -->
+    <div class="tab-nav">
+        <button class="tab-btn active" data-tab="about">
+            <i class="fas fa-user-circle"></i>
+            <span>关于</span>
+        </button>
+        <button class="tab-btn" data-tab="skills">
+            <i class="fas fa-code-branch"></i>
+            <span>技能</span>
+        </button>
+        <button class="tab-btn" data-tab="contact">
+            <i class="fas fa-paper-plane"></i>
+            <span>联系</span>
+        </button>
+    </div>
+
+    <!-- 内容面板：三个tab内容 -->
+    <div class="content-panel">
+        <!-- 关于我 (默认激活) -->
+        <div class="tab-content active-content" id="about-content">
+            <div class="bio-text">
+                👋 你好！我是张纪欣，本硕毕业于<strong>武汉理工大学车辆工程</strong>专业。
+            </div>
+            <ul class="highlight-list">
+                <li><i class="fas fa-map-pin"></i> base广州 </li>
+                <li><i class="fas fa-heart"></i> 咖啡因驱动，细节控，也爱户外</li>
+                <li><i class="fas fa-gem"></i> “姐想要，姐得到”</li>
+            </ul>
+            <div style="margin-top: 16px; font-size: 0.95rem; color: #346a85;">
+                <i class="fas fa-chevron-right" style="font-size: 0.7rem;"></i> 点击上方标签切换更多信息~
+            </div>
+        </div>
+
+        <!-- 技能内容 -->
+        <div class="tab-content" id="skills-content">
+            <div class="bio-text" style="margin-bottom: 10px;">
+                <i class="fas fa-cog" style="margin-right: 6px;"></i>常用工具 & 技术栈
+            </div>
+            <div class="skills-cloud">
+                <div class="skill-tag"><i class="fab fa-html5"></i> 吃饭</div>
+                <div class="skill-tag"><i class="fab fa-css3-alt"></i> 喝咖啡</div>
+                <div class="skill-tag"><i class="fab fa-js"></i> 爱女人</div>
+                <div class="skill-tag"><i class="fab fa-react"></i> 骂男人</div>
+                <div class="skill-tag"><i class="fab fa-vuejs"></i> 搞拉拉</div>
+                <div class="skill-tag"><i class="fas fa-mobile-alt"></i> 健身不长肉</div>
+                <div class="skill-tag"><i class="fas fa-paint-brush"></i> 学习不带脑</div>
+                <div class="skill-tag"><i class="fab fa-figma"></i> 你瞅啥</div>
+                <div class="skill-tag"><i class="fas fa-terminal"></i> 蒂门永存</div>
+            </div>
+            <div style="margin-top: 24px; padding: 12px 0; border-top: 1px dashed rgba(42, 96, 126, 0.2);">
+                <i class="fas fa-lightbulb" style="color: #e6a020; margin-right: 8px;"></i>
+                <span style="color: #1d4e66;">目前在学习：出口不成脏</span>
+            </div>
+        </div>
+
+        <!-- 联系内容 (含复制邮箱交互) -->
+        <div class="tab-content" id="contact-content">
+            <div style="margin-bottom: 16px; color: #1f4b63;">
+                <i class="fas fa-envelope-open-text" style="margin-right: 8px;"></i>
+                随时交流，一起助力爱女项目。
+            </div>
+            
+            <!-- 邮箱 + 复制按钮 (核心交互) -->
+            <div class="contact-item">
+                <div class="email-wrapper">
+                    <span id="emailDisplay">arsit@love.me</span>
+                    <button class="copy-btn" id="copyEmailBtn">
+                        <i class="far fa-copy"></i> 复制
+                    </button>
+                </div>
+            </div>
+            <div id="copyToast" class="toast-message">
+                <i class="fas fa-check-circle"></i> 邮箱已复制到剪贴板
+            </div>
+
+            <!-- 社交链接区 -->
+            <div style="margin-top: 20px;">
+                <div style="margin-bottom: 10px; font-weight: 500; color: #2d5e7a;">找到我：</div>
+                <div class="social-links">
+                    <a href="#" class="social-link" aria-label="GitHub"><i class="fab fa-github"></i></a>
+                    <a href="#" class="social-link" aria-label="Twitter"><i class="fab fa-twitter"></i></a>
+                    <a href="#" class="social-link" aria-label="LinkedIn"><i class="fab fa-linkedin-in"></i></a>
+                    <a href="#" class="social-link" aria-label="个人作品"><i class="fas fa-globe"></i></a>
+                </div>
+                <p style="font-size: 0.8rem; margin-top: 14px; color: #608aa0;">
+                    <i class="far fa-smile"></i> 社交链接为示意，交互重点在切换和复制。
+                </p>
+            </div>
+        </div>
+    </div>
+
+    <div class="card-footer">
+        ✦ 交互卡片 · 点击切换，试试复制邮箱 ✦
+    </div>
+</div>
+
+<script>
+    (function(){
+        "use strict";
+
+        // ---------- 1. 标签页切换交互 (核心) ----------
+        const tabBtns = document.querySelectorAll('.tab-btn');
+        const contents = {
+            about: document.getElementById('about-content'),
+            skills: document.getElementById('skills-content'),
+            contact: document.getElementById('contact-content')
+        };
+
+        // 切换函数
+        function switchTab(tabId) {
+            // 移除所有按钮active状态
+            tabBtns.forEach(btn => {
+                btn.classList.remove('active');
+            });
+            // 隐藏所有内容面板
+            Object.values(contents).forEach(content => {
+                content.classList.remove('active-content');
+            });
+
+            // 激活对应按钮 (通过data-tab属性)
+            const activeBtn = Array.from(tabBtns).find(btn => btn.dataset.tab === tabId);
+            if (activeBtn) activeBtn.classList.add('active');
+
+            // 显示对应内容
+            if (contents[tabId]) {
+                contents[tabId].classList.add('active-content');
+            }
+        }
+
+        // 为每个按钮绑定点击事件
+        tabBtns.forEach(btn => {
+            btn.addEventListener('click', (e) => {
+                const tabId = btn.dataset.tab;
+                if (tabId) {
+                    switchTab(tabId);
+                }
+            });
+        });
+
+        // 确保初始状态 (万一HTML默认类名有变动，强制同步)
+        // 默认激活about，但可能已有active类，我们检查一下
+        const activeExists = Array.from(tabBtns).some(btn => btn.classList.contains('active'));
+        if (!activeExists) {
+            // 如果没有任何按钮active，设置第一个为active
+            const firstBtn = tabBtns[0];
+            if (firstBtn) {
+                firstBtn.classList.add('active');
+                switchTab('about');
+            }
+        } else {
+            // 确保内容和按钮同步 (根据active按钮)
+            const currentActiveBtn = document.querySelector('.tab-btn.active');
+            if (currentActiveBtn) {
+                const currentTab = currentActiveBtn.dataset.tab;
+                // 确保内容区对应显示
+                Object.values(contents).forEach(c => c.classList.remove('active-content'));
+                if (contents[currentTab]) contents[currentTab].classList.add('active-content');
+            }
+        }
+
+        // ---------- 2. 复制邮箱交互 (带视觉反馈) ----------
+        const copyBtn = document.getElementById('copyEmailBtn');
+        const emailDisplay = document.getElementById('emailDisplay');
+        const toast = document.getElementById('copyToast');
+        const emailAddress = 'yi.lin@hello.me';  // 与显示一致
+
+        let toastTimer = null;
+
+        function showToast(message) {
+            if (toast) {
+                // 可以动态改文字 (这里固定)
+                toast.classList.add('show');
+                // 清除之前的定时器
+                if (toastTimer) clearTimeout(toastTimer);
+                toastTimer = setTimeout(() => {
+                    toast.classList.remove('show');
+                }, 2000);
+            }
+        }
+
+        async function copyEmailHandler() {
+            try {
+                await navigator.clipboard.writeText(emailAddress);
+                // 成功反馈
+                showToast('邮箱已复制到剪贴板');
+                // 额外小动效：按钮短暂变化
+                if (copyBtn) {
+                    const originalHTML = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i class="fas fa-check"></i> 已复制';
+                    copyBtn.style.background = '#cbe5d9';
+                    setTimeout(() => {
+                        copyBtn.innerHTML = originalHTML;
+                        copyBtn.style.background = ''; // 恢复
+                    }, 1500);
+                }
+            } catch (err) {
+                // 降级方案：如果 clipboard 失败，用传统方法
+                const textArea = document.createElement('textarea');
+                textArea.value = emailAddress;
+                document.body.appendChild(textArea);
+                textArea.select();
+                document.execCommand('copy');
+                document.body.removeChild(textArea);
+                showToast('邮箱已复制 (兼容模式)');
+                if (copyBtn) {
+                    const originalHTML = copyBtn.innerHTML;
+                    copyBtn.innerHTML = '<i class="fas fa-check"></i> 复制成功';
+                    setTimeout(() => {
+                        copyBtn.innerHTML = originalHTML;
+                    }, 1200);
+                }
+            }
+        }
+
+        if (copyBtn) {
+            copyBtn.addEventListener('click', copyEmailHandler);
+        }
+
+        // 附加: 点击邮箱文字也可复制 (提升交互感)
+        if (emailDisplay) {
+            emailDisplay.style.cursor = 'pointer';
+            emailDisplay.title = '点击复制邮箱';
+            emailDisplay.addEventListener('click', (e) => {
+                e.stopPropagation();
+                copyEmailHandler();
+            });
+        }
+
+        // ---------- 3. 细微的悬停/动效增强 (社交链接已有) ----------
+        // 让社交链接点击不跳转 (仅为演示，可换成真实链接)
+        const socialLinks = document.querySelectorAll('.social-link');
+        socialLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                // 可以展示一个小小的提示 (表示交互)
+                const originalTitle = link.getAttribute('aria-label') || '链接';
+                link.style.transform = 'scale(0.95)';
+                setTimeout(() => link.style.transform = '', 120);
+                // 轻提醒：也可以显示一个短暂toast，但为避免过度设计，仅控制台留痕
+                console.log(`✨ 交互演示: 点击了 ${originalTitle} (可替换真实链接)`);
+                // 可显示一个简单反馈（一闪而过）
+                const tempMsg = document.createElement('span');
+                // 不做复杂处理
+            });
+        });
+
+        // 备选：双击卡片背景彩蛋 (非必须，增加趣味)
+        const card = document.querySelector('.profile-card');
+        if (card) {
+            card.addEventListener('dblclick', () => {
+                card.style.transition = 'background 0.2s';
+                card.style.background = 'rgba(255, 255, 255, 0.9)';
+                setTimeout(() => card.style.background = '', 200);
+                // 也可以修改body背景微变化
+                document.body.style.background = 'linear-gradient(145deg, #eaf3fa, #d4e7f2)';
+                setTimeout(() => document.body.style.background = '', 300);
+            });
+        }
+
+        // 确保在移动端触摸时不会出现奇怪问题
+        window.addEventListener('touchstart', function(){}, {passive: true});
+
+    })();
+</script>
+<!-- 注：社交链接href为"#"仅作演示，替换为真实链接即可 -->
+</body>
+</html>
